@@ -1,0 +1,14 @@
+@startuml
+title Car Rental System — Deployment Diyagramı
+
+node "Kullanıcı bilgisayarı" as PC {
+    node "Java 17+ JVM" as JVM <<executionEnvironment>> {
+        artifact "Car Rental System\nJava uygulaması" as App
+        component "Gömülü H2 motoru" as H2
+    }
+    artifact "data/car-rental.mv.db" as DbFile
+}
+
+App --> H2 : JDBC (aynı süreçte)
+H2 --> DbFile : yerel dosya okuma / yazma
+@enduml

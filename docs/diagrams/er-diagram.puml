@@ -1,0 +1,60 @@
+@startuml
+title Car Rental System — ER Diyagramı (Hedef Tasarım)
+hide circle
+
+entity VEHICLE {
+    * id : VARCHAR <<PK>>
+    --
+    * license_plate : VARCHAR <<UQ>>
+    * vehicle_type : VARCHAR
+    * daily_rate : DECIMAL
+    * status : VARCHAR
+}
+
+entity CUSTOMER {
+    * id : VARCHAR <<PK>>
+    --
+    * full_name : VARCHAR
+    * email : VARCHAR
+    * phone : VARCHAR
+    * driver_license_no : VARCHAR <<UQ>>
+}
+
+entity RESERVATION {
+    * id : VARCHAR <<PK>>
+    --
+    * vehicle_id : VARCHAR <<FK>>
+    * customer_id : VARCHAR <<FK>>
+    * pickup_date : DATE
+    * return_date : DATE
+    * total_price : DECIMAL
+    * status : VARCHAR
+}
+
+entity PAYMENT {
+    * id : VARCHAR <<PK>>
+    --
+    * reservation_id : VARCHAR <<FK, UQ>>
+    * amount : DECIMAL
+    * paid_at : TIMESTAMP
+}
+
+entity ADDITIONAL_SERVICE {
+    * id : VARCHAR <<PK>>
+    --
+    * name : VARCHAR <<UQ>>
+}
+
+entity RESERVATION_ADDITIONAL_SERVICE {
+    * reservation_id : VARCHAR <<PK, FK>>
+    * additional_service_id : VARCHAR <<PK, FK>>
+    --
+    * charged_amount : DECIMAL
+}
+
+VEHICLE ||--o{ RESERVATION
+CUSTOMER ||--o{ RESERVATION
+RESERVATION ||--o| PAYMENT
+RESERVATION ||--o{ RESERVATION_ADDITIONAL_SERVICE
+ADDITIONAL_SERVICE ||--o{ RESERVATION_ADDITIONAL_SERVICE
+@enduml

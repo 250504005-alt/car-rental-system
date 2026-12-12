@@ -1,0 +1,48 @@
+@startuml
+title UC-04 — Aracı İade Et (Hedef Tasarım)
+autonumber
+
+actor "Müşteri / Şube çalışanı" as Actor
+boundary "Konsol UI" as UI
+control "RentalService" as Rental
+participant "RentalRepository" as Rentals
+control "PricingService" as Pricing
+participant "VehicleRepository" as Vehicles
+control "PaymentService" as Billing
+participant "NotificationService" as Notify
+
+Actor -> UI : İadeyi başlat, hasar bilgisini gir
+UI -> Rental : İadeyi işle
+Rental -> Rentals : Rezervasyonu getir
+Rentals --> Rental : Rezervasyon ve planlanan iade zamanı
+
+alt Rezervasyon yok veya ACTIVE değil
+    Rental --> UI : İade reddedildi; kayıtlar değişmedi
+    UI --> Actor : Hata nedenini göster
+else Rezervasyon ACTIVE
+    Rental -> Rental : Gerçek iade zamanını planlananla karşılaştır
+    alt İade gecikmiş
+        Rental -> Pricing : Gecikme ücretini hesapla
+        Pricing --> Rental : Gecikme ücreti
+        note right of Pricing
+          BR-06: Ücret formülü onay bekliyor.
+        end note
+    else İade zamanında
+        Rental -> Rental : Gecikme ücretini sıfır al
+    end
+
+    alt Hasar var
+        Rental -> Vehicles : Araç durumunu MAINTENANCE yap
+    else Hasar yok
+        Rental -> Vehicles : Araç durumunu AVAILABLE yap
+    end
+
+    Rental -> Billing : Nihai faturayı gecikme ücretiyle güncelle
+    Billing --> Rental : Fatura özeti
+    Rental -> Rentals : COMPLETED durumunu ve iade bilgilerini kaydet
+    Rentals --> Rental : Kayıt başarılı
+    Rental -> Notify : RETURNED olayı (bildirim ve denetim kaydı)
+    Rental --> UI : İade özeti ve nihai tutar
+    UI --> Actor : İadeyi ve varsa ek ücreti göster
+end
+@enduml

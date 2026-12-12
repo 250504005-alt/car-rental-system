@@ -12,6 +12,7 @@ public class Rental {
     private final LocalDate pickupDate;
     private final LocalDate returnDate;
     private final BigDecimal totalPrice;
+    private final String status;
 
     public Rental(
             String id,
@@ -19,7 +20,7 @@ public class Rental {
             Vehicle vehicle,
             LocalDate pickupDate,
             LocalDate returnDate) {
-        this(id, customer, vehicle, pickupDate, returnDate, null);
+        this(id, customer, vehicle, pickupDate, returnDate, null, "PENDING");
     }
 
     private Rental(
@@ -28,7 +29,7 @@ public class Rental {
             Vehicle vehicle,
             LocalDate pickupDate,
             LocalDate returnDate,
-            BigDecimal quotedPrice) {
+            BigDecimal quotedPrice, String status) {
 
         this.id = Objects.requireNonNull(id, "Kiralama kimliği boş olamaz");
         this.customer = Objects.requireNonNull(customer, "Müşteri boş olamaz");
@@ -44,6 +45,12 @@ public class Rental {
 
         BigDecimal dailyTotal = vehicle.getDailyRate()
                 .multiply(BigDecimal.valueOf(getRentalDays()));
+
+        this.status = Objects.requireNonNull(status, "Durum bos olamaz");
+        switch (status) {
+            case "PENDING", "CONFIRMED", "ACTIVE", "COMPLETED", "CANCELLED" -> { }
+            default -> throw new IllegalArgumentException("Gecersiz durum: " + status);
+        }
 
         this.totalPrice = quotedPrice == null ? dailyTotal : quotedPrice;
 
@@ -80,11 +87,21 @@ public class Rental {
         return totalPrice;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public Rental withStatus(String newStatus) {
+        return new Rental(
+                id, customer, vehicle, pickupDate, returnDate, totalPrice, newStatus
+        );
+    }
+
     public Rental withTotalPrice(BigDecimal price) {
         Objects.requireNonNull(price, "Toplam ücret boş olamaz");
 
         return new Rental(
-                id, customer, vehicle, pickupDate, returnDate, price
+                id, customer, vehicle, pickupDate, returnDate, price, status
         );
     }
 
