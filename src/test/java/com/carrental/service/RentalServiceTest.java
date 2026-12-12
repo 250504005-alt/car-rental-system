@@ -1,5 +1,6 @@
 package com.carrental.service;
 
+import com.carrental.exception.VehicleNotAvailableException;
 import com.carrental.model.Customer;
 import com.carrental.model.Vehicle;
 import com.carrental.repository.InMemoryRentalRepository;
@@ -46,7 +47,7 @@ class RentalServiceTest {
                 LocalDate.of(2027, 1, 3)
         );
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(VehicleNotAvailableException.class, () ->
                 service.createRental(
                         "R002", customer, vehicle,
                         LocalDate.of(2027, 1, 1),
@@ -91,7 +92,7 @@ class RentalServiceTest {
     void kullanimaKapaliAraciReddeder() {
         vehicle.setAvailable(false);
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(VehicleNotAvailableException.class, () ->
                 service.createRental(
                         "R001", customer, vehicle,
                         LocalDate.of(2027, 1, 1),
@@ -100,4 +101,3 @@ class RentalServiceTest {
         );
     }
 }
-

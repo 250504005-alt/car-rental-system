@@ -1,5 +1,6 @@
 package com.carrental.service;
 
+import com.carrental.exception.InvalidReservationException;
 import com.carrental.model.Customer;
 import com.carrental.model.Rental;
 import com.carrental.model.Vehicle;
@@ -61,7 +62,7 @@ class RentalCancellationTest {
         assertTrue(service.isAvailable(vehicle, start, end));
         assertEquals(1, repository.findAll().size());
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(InvalidReservationException.class,
                 () -> service.cancelRental("R-1"));
         service.createRental("R-2", customer, vehicle, start, end);
         assertEquals(2, repository.findAll().size());
