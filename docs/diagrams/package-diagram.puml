@@ -1,0 +1,106 @@
+@startuml
+title Car Rental System - Package Dependency Diagram
+
+skinparam packageStyle rectangle
+skinparam monochrome true
+
+package "com.carrental" {
+  [Main]
+}
+
+package "com.carrental.ui" {
+  [ConsoleUI]
+}
+
+package "com.carrental.service" {
+  [ReservationService]
+  [PricingService]
+  [PaymentService]
+  [VehicleService]
+}
+
+package "com.carrental.state" {
+  [ReservationState]
+  [PendingState]
+  [ConfirmedState]
+  [ActiveState]
+  [CompletedState]
+  [CancelledState]
+}
+
+package "com.carrental.observer" {
+  [ReservationObserver]
+  [EmailNotifier]
+  [AuditLogger]
+}
+
+package "com.carrental.pricing" {
+  [PricingStrategy]
+  [DailyPricingStrategy]
+}
+
+package "com.carrental.factory" {
+  [VehicleFactory]
+}
+
+package "com.carrental.repository" {
+  [VehicleRepository]
+  [RentalRepository]
+  [InMemoryVehicleRepository]
+  [InMemoryRentalRepository]
+}
+
+package "com.carrental.model" {
+  [Customer]
+  [Vehicle]
+  [Rental]
+}
+
+package "com.carrental.exception" {
+  [DomainException]
+  [VehicleNotAvailableException]
+  [InvalidReservationException]
+}
+
+' Top-down layered & pattern dependencies (acyclic)
+[Main] --> [ConsoleUI]
+[Main] --> [com.carrental.service]
+[Main] --> [com.carrental.repository]
+[Main] --> [com.carrental.pricing]
+[Main] --> [com.carrental.observer]
+[Main] --> [com.carrental.model]
+
+[ConsoleUI] --> [com.carrental.service]
+[ConsoleUI] --> [com.carrental.model]
+[ConsoleUI] --> [com.carrental.exception]
+
+[com.carrental.service] --> [com.carrental.repository]
+[com.carrental.service] --> [com.carrental.pricing]
+[com.carrental.service] --> [com.carrental.state]
+[com.carrental.service] --> [com.carrental.observer]
+[com.carrental.service] --> [com.carrental.factory]
+[com.carrental.service] --> [com.carrental.model]
+[com.carrental.service] --> [com.carrental.exception]
+
+[com.carrental.state] --> [com.carrental.model]
+[com.carrental.state] --> [com.carrental.exception]
+
+[com.carrental.observer] --> [com.carrental.model]
+
+[com.carrental.pricing] --> [com.carrental.model]
+[com.carrental.pricing] --> [com.carrental.exception]
+
+[com.carrental.factory] --> [com.carrental.model]
+[com.carrental.factory] --> [com.carrental.exception]
+
+[com.carrental.repository] --> [com.carrental.model]
+[com.carrental.repository] --> [com.carrental.exception]
+
+[com.carrental.model] --> [com.carrental.exception]
+
+note bottom of [com.carrental.exception]
+  No cyclic dependencies:
+  ui -> service -> (repository, pricing, state, observer, factory) -> model -> exception
+end note
+
+@enduml

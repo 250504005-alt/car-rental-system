@@ -1,0 +1,39 @@
+@startuml
+title Car Rental System - Reservation State Diagram
+
+hide empty description
+
+[*] --> Pending : createReservation()\n[vehicle available & valid dates]
+
+state Pending {
+  Pending : entry / setState(PendingState)\nnotifyObservers(CREATED)
+}
+
+state Confirmed {
+  Confirmed : entry / setState(ConfirmedState)\nnotifyObservers(CONFIRMED)
+}
+
+state Active {
+  Active : entry / setState(ActiveState)\nnotifyObservers(PICKED_UP)
+}
+
+state Completed {
+  Completed : entry / setState(CompletedState)\nnotifyObservers(RETURNED)
+}
+
+state Cancelled {
+  Cancelled : entry / setState(CancelledState)\nreleaseDateSlot()\nnotifyObservers(CANCELLED)
+}
+
+Pending --> Confirmed : payReservation()\n[payment succeeds & valid amount]
+Pending --> Cancelled : cancelReservation()\n[within cancellation policy]
+
+Confirmed --> Active : pickUpVehicle()\n[pickup date reached & staff/customer handover]
+Confirmed --> Cancelled : cancelReservation()\n[within cancellation policy]
+
+Active --> Completed : returnVehicle()\n[on-time or late fee calculated & settled]
+
+Completed --> [*]
+Cancelled --> [*]
+
+@enduml
