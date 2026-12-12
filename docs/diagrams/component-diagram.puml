@@ -1,0 +1,49 @@
+@startuml
+title Car Rental System — Component Diyagramı
+left to right direction
+
+package "Sunum" {
+    component "Konsol UI" as UI <<planlanan>>
+}
+
+package "Servis" {
+    component "VehicleService" as Fleet
+    component "ReservationService\n(koddaki adı: RentalService)" as Reservation
+    component "PricingService" as Pricing
+    component "PaymentService" as Payment <<planlanan>>
+    component "NotificationService" as Notification <<planlanan>>
+}
+
+package "Veri erişimi" {
+    interface "VehicleRepository" as VehicleRepo
+    interface "ReservationRepository\n(koddaki adı: RentalRepository)" as RentalRepo
+    component "JdbcVehicleRepository" as JdbcVehicle
+    component "JdbcRentalRepository" as JdbcRental
+    component "InMemoryVehicleRepository" as MemoryVehicle
+    component "InMemoryRentalRepository" as MemoryRental
+}
+
+database "Gömülü H2" as H2
+
+UI ..> Fleet : araç ara
+UI ..> Reservation : rezervasyon / iptal / iade
+UI ..> Payment : simüle ödeme
+Fleet ..> VehicleRepo : filoyu oku
+Fleet ..> Reservation : müsaitliği kontrol et
+Reservation ..> Pricing : fiyat hesapla
+Reservation ..> RentalRepo : rezervasyonu oku / kaydet
+Payment ..> Reservation : başarılı ödemeyi bildir
+Reservation ..> Notification : yaşam döngüsü olayı
+
+JdbcVehicle ..|> VehicleRepo
+MemoryVehicle ..|> VehicleRepo
+JdbcRental ..|> RentalRepo
+MemoryRental ..|> RentalRepo
+JdbcVehicle --> H2 : JDBC
+JdbcRental --> H2 : JDBC
+
+legend bottom
+  <<planlanan>> Hedef tasarımda yer alır; mevcut akışa henüz bağlı değildir.
+  Servisler somut repository sınıflarına değil, arayüzlere bağımlıdır.
+endlegend
+@enduml

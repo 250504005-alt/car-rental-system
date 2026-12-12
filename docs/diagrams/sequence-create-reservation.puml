@@ -1,0 +1,38 @@
+@startuml
+title UC-02 — Rezervasyon Yap
+autonumber
+
+actor "Müşteri" as Customer
+boundary "Konsol UI" as UI
+control "RentalService" as Rental
+participant "VehicleRepository" as Vehicles
+control "PricingService" as Pricing
+participant "RentalRepository" as Rentals
+participant "NotificationService" as Notify <<planlanan>>
+
+Customer -> UI : Araç ve tarih aralığını onayla
+UI -> Rental : Rezervasyon oluştur
+Rental -> Vehicles : findById(vehicleId)\n[hedef tasarım]
+Vehicles --> Rental : Araç veya boş sonuç
+
+alt Araç bulunamadı
+    Rental --> UI : Araç bulunamadı hatası
+    UI --> Customer : Başka bir araç seç
+else Araç bulundu
+    Rental -> Rentals : findAll()
+    Rentals --> Rental : Mevcut kiralamalar
+    Rental -> Rental : Araç ve tarih müsaitliğini denetle
+    alt Araç müsait değil veya tarihler çakışıyor
+        Rental --> UI : Müsaitlik hatası
+        UI --> Customer : Başka bir araç veya tarih seç
+    else Araç müsait
+        Rental -> Pricing : calculatePrice(rental)
+        Pricing --> Rental : Toplam ücret
+        Rental -> Rentals : save(PENDING kiralama)
+        Rentals --> Rental : Kayıt başarılı
+        Rental ->> Notify : CREATED olayı [hedef tasarım]
+        Rental --> UI : Bekleyen rezervasyon ve toplam ücret
+        UI --> Customer : Rezervasyon özetini göster
+    end
+end
+@enduml

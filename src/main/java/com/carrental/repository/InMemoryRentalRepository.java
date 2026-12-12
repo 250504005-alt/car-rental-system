@@ -15,7 +15,14 @@ public class InMemoryRentalRepository implements RentalRepository {
 
     @Override
     public void save(Rental rental) {
-        rentals.add(Objects.requireNonNull(rental, "Kiralama boş olamaz"));
+        Objects.requireNonNull(rental, "Kiralama bos olamaz");
+        for (int index = 0; index < rentals.size(); index++) {
+            if (rentals.get(index).getId().equals(rental.getId())) {
+                rentals.set(index, rental);
+                return;
+            }
+        }
+        rentals.add(rental);
     }
 }
 

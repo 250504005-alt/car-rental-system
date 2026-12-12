@@ -68,6 +68,27 @@ public class RentalService {
         return pricedRental;
     }
 
+    public Rental cancelRental(String rentalId) {
+        Objects.requireNonNull(rentalId, "Kiralama kimligi bos olamaz");
+
+        for (Rental existing : rentalRepository.findAll()) {
+            if (existing.getId().equals(rentalId)) {
+                if (!existing.getStatus().equals("PENDING")
+                        && !existing.getStatus().equals("CONFIRMED")) {
+                    throw new IllegalStateException(
+                            "Bu durumdaki kiralama iptal edilemez: "
+                            + existing.getStatus()
+                    );
+                }
+
+                Rental cancelled = existing.withStatus("CANCELLED");
+                rentalRepository.save(cancelled);
+                return cancelled;
+            }
+        }
+        throw new IllegalArgumentException("Kiralama bulunamadi: " + rentalId);
+    }
+
     public boolean isAvailable(
             Vehicle vehicle,
             LocalDate pickupDate,
@@ -96,7 +117,7 @@ public class RentalService {
                     pickupDate.isBefore(existing.getReturnDate())
                     && returnDate.isAfter(existing.getPickupDate());
 
-            if (sameVehicle && overlaps) {
+            if (sameVehicle && overlaps && !existing.getStatus().equals("CANCELLED")) {
                 return false;
             }
         }
