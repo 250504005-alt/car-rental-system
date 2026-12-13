@@ -1,5 +1,7 @@
 package com.carrental.service;
 
+import com.carrental.exception.InvalidReservationException;
+import com.carrental.exception.VehicleNotAvailableException;
 import com.carrental.model.Customer;
 import com.carrental.model.Rental;
 import com.carrental.model.Vehicle;
@@ -55,7 +57,7 @@ public class RentalService {
         }
 
         if (!isAvailable(vehicle, pickupDate, returnDate)) {
-            throw new IllegalStateException(
+            throw new VehicleNotAvailableException(
                     "Araç seçilen tarihlerde müsait değil"
             );
         }
@@ -75,7 +77,7 @@ public class RentalService {
             if (existing.getId().equals(rentalId)) {
                 if (!existing.getStatus().equals("PENDING")
                         && !existing.getStatus().equals("CONFIRMED")) {
-                    throw new IllegalStateException(
+                    throw new InvalidReservationException(
                             "Bu durumdaki kiralama iptal edilemez: "
                             + existing.getStatus()
                     );
