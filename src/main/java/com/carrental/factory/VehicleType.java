@@ -1,10 +1,9 @@
 package com.carrental.factory;
 
-/**
- * Vehicle categories supported by {@link VehicleFactory}.
- */
+/** Vehicle categories supported by VehicleFactory. */
 public enum VehicleType {
     ECONOMY,
     SEDAN,
-    SUV
+    SUV,
+    ELECTRIC_CAR
 }

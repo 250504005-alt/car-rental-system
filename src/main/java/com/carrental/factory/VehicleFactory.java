@@ -1,6 +1,9 @@
 package com.carrental.factory;
 
 import com.carrental.model.Vehicle;
+import com.carrental.model.Sedan;
+import com.carrental.model.SUV;
+import com.carrental.model.ElectricCar;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -21,8 +24,9 @@ public class VehicleFactory {
             case ECONOMY -> new BigDecimal("900.00");
             case SEDAN -> new BigDecimal("1300.00");
             case SUV -> new BigDecimal("1950.00");
+            case ELECTRIC_CAR -> throw new IllegalArgumentException("Elektrikli araç için günlük ücret belirtin");
         };
-        return new Vehicle(id, licensePlate, brand, model, year, defaultRate, true);
+        return createVehicleWithRate(id, licensePlate, brand, model, year, type, defaultRate);
     }
 
     public Vehicle createVehicleWithRate(
@@ -38,6 +42,11 @@ public class VehicleFactory {
         if (dailyRate.signum() <= 0) {
             throw new IllegalArgumentException("Günlük ücret pozitif olmalıdır");
         }
-        return new Vehicle(id, licensePlate, brand, model, year, dailyRate, true);
+        return switch (type) {
+            case ECONOMY -> new Vehicle(id, licensePlate, brand, model, year, dailyRate, true);
+            case SEDAN -> new Sedan(id, licensePlate, brand, model, year, dailyRate, true);
+            case SUV -> new SUV(id, licensePlate, brand, model, year, dailyRate, true);
+            case ELECTRIC_CAR -> new ElectricCar(id, licensePlate, brand, model, year, dailyRate, true);
+        };
     }
 }
