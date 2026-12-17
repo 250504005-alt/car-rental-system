@@ -13,15 +13,26 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
+/**
+ * Coordinates rental creation, cancellation, return processing, and availability checks.
+ */
 public class RentalService {
     private final RentalRepository rentalRepository;
     private final PricingService pricingService;
     private final LateReturnFeeCalculator lateReturnFeeCalculator;
 
+    /**
+     * Creates a rental service backed by an in-memory repository and default pricing.
+     */
     public RentalService() {
         this(new InMemoryRentalRepository());
     }
 
+    /**
+     * Creates a rental service with the given repository and default pricing/late-fee calculators.
+     *
+     * @param rentalRepository repository used to persist and query rentals
+     */
     public RentalService(RentalRepository rentalRepository) {
         this(
                 rentalRepository,
@@ -30,6 +41,12 @@ public class RentalService {
         );
     }
 
+    /**
+     * Creates a rental service with custom repository and pricing service.
+     *
+     * @param rentalRepository repository used to persist and query rentals
+     * @param pricingService   service used to calculate rental totals
+     */
     public RentalService(
             RentalRepository rentalRepository,
             PricingService pricingService) {
@@ -40,6 +57,13 @@ public class RentalService {
         );
     }
 
+    /**
+     * Creates a rental service with all collaborators explicitly provided.
+     *
+     * @param rentalRepository        repository used to persist and query rentals
+     * @param pricingService          service used to calculate rental totals
+     * @param lateReturnFeeCalculator calculator used to compute late return charges
+     */
     public RentalService(
             RentalRepository rentalRepository,
             PricingService pricingService,
@@ -55,6 +79,16 @@ public class RentalService {
         );
     }
 
+    /**
+     * Validates customer eligibility and vehicle availability, then creates and persists a rental.
+     *
+     * @param rentalId   unique identifier for the rental
+     * @param customer   customer requesting the rental
+     * @param vehicle    vehicle to be rented
+     * @param pickupDate rental start date
+     * @param returnDate planned rental end date
+     * @return created rental record with calculated total price
+     */
     public Rental createRental(
             String rentalId,
             Customer customer,
@@ -99,6 +133,12 @@ public class RentalService {
         return pricedRental;
     }
 
+    /**
+     * Cancels a pending or confirmed rental and releases its reserved dates.
+     *
+     * @param rentalId identifier of the rental to cancel
+     * @return updated rental with {@code CANCELLED} status
+     */
     public Rental cancelRental(String rentalId) {
         Objects.requireNonNull(rentalId, "Kiralama kimligi bos olamaz");
 
@@ -120,6 +160,13 @@ public class RentalService {
         throw new IllegalArgumentException("Kiralama bulunamadi: " + rentalId);
     }
 
+    /**
+     * Processes a vehicle return, applies any late return fee, and marks the rental completed.
+     *
+     * @param rentalId         identifier of the rental being returned
+     * @param actualReturnDate actual date the vehicle was returned
+     * @return updated rental with final total price and {@code COMPLETED} status
+     */
     public Rental returnRental(String rentalId, LocalDate actualReturnDate) {
         Objects.requireNonNull(rentalId, "Kiralama kimligi bos olamaz");
         Objects.requireNonNull(actualReturnDate, "Gerceklesen iade tarihi bos olamaz");
@@ -154,6 +201,14 @@ public class RentalService {
         throw new IllegalArgumentException("Kiralama bulunamadi: " + rentalId);
     }
 
+    /**
+     * Checks whether a vehicle is available for the given pickup and return dates.
+     *
+     * @param vehicle    vehicle to check availability for
+     * @param pickupDate desired start date
+     * @param returnDate desired end date
+     * @return {@code true} if the vehicle is active and has no overlapping non-cancelled rentals
+     */
     public boolean isAvailable(
             Vehicle vehicle,
             LocalDate pickupDate,
