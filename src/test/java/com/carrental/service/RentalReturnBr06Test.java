@@ -64,4 +64,18 @@ class RentalReturnBr06Test {
         assertThrows(InvalidReservationException.class,
                 () -> service.returnRental("R-CANC", plannedReturn));
     }
+
+    @Test
+    void rejectsReturningAlreadyCompletedRental() {
+        InMemoryRentalRepository repo = new InMemoryRentalRepository();
+        RentalService service = new RentalService(repo);
+        LocalDate pickup = LocalDate.of(2027, 6, 1);
+        LocalDate plannedReturn = LocalDate.of(2027, 6, 3);
+
+        service.createRental("R-COMP", sampleCustomer(), sampleVehicle(), pickup, plannedReturn);
+        service.returnRental("R-COMP", plannedReturn);
+
+        assertThrows(InvalidReservationException.class,
+                () -> service.returnRental("R-COMP", plannedReturn.plusDays(1)));
+    }
 }
