@@ -1,49 +1,57 @@
 # Car Rental System
 
-Software Design and Architecture dersi kapsamında geliştirilen **Car Rental System** projesi.
+A layered Java application developed for the **Software Design and Architecture** course, demonstrating domain modeling, architectural design decisions, and object-oriented design patterns.
 
-## Proje Özeti
-Müşterilerin tarih aralığına ve araç tipine göre müsait araçları arayıp rezervasyon yapabildiği; ödeme, teslim ve iade süreçlerinin yönetildiği katmanlı mimariye sahip Java uygulamasıdır. Yönetici tarafı araç filosunu, fiyatları ve rezervasyonları yönetir.
+## Overview
 
-## Teknolojiler
-- **Dil:** Java 17+
-- **Derleme ve Bağımlılık:** Maven
-- **IDE:** NetBeans
-- **Test:** JUnit 5
-- **Veritabanı:** H2 (gömülü) + JDBC
+Car Rental System enables customers to search available vehicles by date range and vehicle category, create reservations with overlap prevention, complete simulated payments, pick up vehicles, and return them (including late return fee calculation). Administrators can manage vehicles, pricing, and reservations.
 
-## Tasarım Desenleri
-Strategy (fiyatlandırma), State (rezervasyon yaşam döngüsü), Factory Method (araç üretimi), Observer (bildirim ve denetim kaydı), Repository (veri erişimi).
+## Tech Stack & Tools
 
-## Gereksinimler
-- JDK 17 veya üzeri
-- Apache Maven 3.8+ (NetBeans ile birlikte gelen Maven de kullanılabilir)
-- Git
+- **Language:** Java (JDK 17+)
+- **Build & Dependency Management:** Apache Maven
+- **IDE:** Apache NetBeans
+- **Testing:** JUnit 5
+- **Persistence:** Embedded H2 Database + JDBC (alongside in-memory repositories)
+- **Version Control:** Git & GitHub
 
-## Kurulum ve Çalıştırma
+## Design Patterns
 
-1. Projeyi klonlayın:
-   ```
-   git clone https://github.com/250504005-alt/car-rental-system.git
-   cd car-rental-system
-   ```
-2. Derleyin ve tüm testleri çalıştırın:
-   ```
-   mvn clean test
-   ```
-   Tüm testler yeşil olmalıdır.
-3. Uygulamayı çalıştırın:
-   - **NetBeans:** Projeyi `File → Open Project` ile açın, `Main.java` dosyasına sağ tıklayıp `Run File` seçin.
-   - Uygulama gömülü H2 veritabanını kullanır; veritabanı dosyası ilk çalıştırmada `data/` klasöründe otomatik oluşur (Git'e eklenmez).
+- **Strategy:** Dynamic pricing rules (`DailyPricingStrategy`, `WeeklyPricingStrategy`, `SeasonalPricingStrategy`, `LongTermDiscountPricingStrategy`).
+- **State:** Reservation lifecycle and transition rules (`PENDING`, `CONFIRMED`, `ACTIVE`, `COMPLETED`, `CANCELLED`).
+- **Factory Method:** Vehicle instantiation and category/custom rate creation (`VehicleFactory`).
+- **Observer:** Decoupled reservation event notifications and audit logging (`ReservationEventPublisher`, `EmailNotifier`, `AuditLogger`).
+- **Repository:** Storage abstraction with in-memory and JDBC implementations (`VehicleRepository`, `RentalRepository`).
 
-## Klasör Yapısı
-- `docs/`: Gereksinimler (FR, NFR), iş kuralları, katman kuralları, use case'ler, pattern gerekçeleri ve `schema.sql`
-- `docs/adr/`: Mimari Karar Kayıtları (ADR)
-- `docs/diagrams/`: PlantUML diyagram kaynakları (use case, state, package, component, deployment, ER, sequence)
-- `docs/report/`: Final raporu
-- `src/main/java/com/carrental/`: Katmanlı uygulama kaynak kodları
-  (`model`, `service`, `repository`, `pricing`, `state`, `observer`, `factory`, `exception`, `ui`, `util`)
-- `src/test/java/com/carrental/`: JUnit 5 testleri
+## Prerequisites
 
-## Katkı Kuralları
-Çalışma düzeni için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın. `main` dalına doğrudan push yapılmaz; her değişiklik pull request ile ve diğer ekip üyesinin incelemesiyle birleştirilir.
+- **JDK 17 or higher**
+- **Apache Maven 3.8+** (or the Maven bundle included with Apache NetBeans)
+- **Git**
+
+## Setup, Build, Test & Run
+
+1. **Clone the repository:**
+   `git clone https://github.com/250504005-alt/car-rental-system.git`
+   `cd car-rental-system`
+
+2. **Compile and run all unit & integration tests:**
+   `mvn clean test`
+   All JUnit 5 tests should pass.
+
+3. **Run the application:**
+   - Open the project in **Apache NetBeans** (`File -> Open Project`), locate `Main.java`, right-click it, and select **Run File** (or run the project).
+   - When using H2 persistence, the embedded database files are created automatically under `data/` on first run (ignored by Git).
+
+## Project Structure
+
+- `docs/`: Requirements (`FR`, `NFR`), business rules (`BR`), traceability matrix (`docs/traceability-matrix.md`), and project documentation.
+- `docs/adr/`: Architecture Decision Records (`ADR`).
+- `docs/diagrams/`: Diagram sources and exported visuals.
+- `docs/report/`: Final project report.
+- `src/main/java/com/carrental/`: Layered application source code (`model`, `service`, `repository`, `pricing`, `state`, `observer`, `factory`, `exception`, `ui`, `util`, and `Main.java`).
+- `src/test/java/com/carrental/`: JUnit 5 unit, contract, state, conflict, business rule, and end-to-end flow tests.
+
+## Contributing & Workflow
+
+See `CONTRIBUTING.md` for branch, commit, and code review guidelines. Direct pushes to `main` are not used; changes are submitted via pull requests and reviewed by the teammate.
