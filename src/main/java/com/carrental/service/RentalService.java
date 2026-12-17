@@ -6,14 +6,17 @@ import com.carrental.model.Customer;
 import com.carrental.model.Rental;
 import com.carrental.model.Vehicle;
 import com.carrental.pricing.DailyPricingStrategy;
+import com.carrental.pricing.LateReturnFeeCalculator;
 import com.carrental.repository.InMemoryRentalRepository;
 import com.carrental.repository.RentalRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
 public class RentalService {
     private final RentalRepository rentalRepository;
     private final PricingService pricingService;
+    private final LateReturnFeeCalculator lateReturnFeeCalculator;
 
     public RentalService() {
         this(new InMemoryRentalRepository());
@@ -22,18 +25,33 @@ public class RentalService {
     public RentalService(RentalRepository rentalRepository) {
         this(
                 rentalRepository,
-                new PricingService(new DailyPricingStrategy())
+                new PricingService(new DailyPricingStrategy()),
+                new LateReturnFeeCalculator()
         );
     }
 
     public RentalService(
             RentalRepository rentalRepository,
             PricingService pricingService) {
+        this(
+                rentalRepository,
+                pricingService,
+                new LateReturnFeeCalculator()
+        );
+    }
+
+    public RentalService(
+            RentalRepository rentalRepository,
+            PricingService pricingService,
+            LateReturnFeeCalculator lateReturnFeeCalculator) {
         this.rentalRepository = Objects.requireNonNull(
-                rentalRepository, "Kiralama deposu boş olamaz"
+                rentalRepository, "Kiralama deposu bos olamaz"
         );
         this.pricingService = Objects.requireNonNull(
-                pricingService, "Fiyatlandırma servisi boş olamaz"
+                pricingService, "Fiyatlandirma servisi bos olamaz"
+        );
+        this.lateReturnFeeCalculator = Objects.requireNonNull(
+                lateReturnFeeCalculator, "Gecikme bedeli hesaplayicisi bos olamaz"
         );
     }
 
@@ -46,12 +64,12 @@ public class RentalService {
 
         if (customer.getAge() < Customer.MIN_RENTAL_AGE) {
             throw new IllegalArgumentException(
-                    "BR-08 ihlali: Müşteri en az " + Customer.MIN_RENTAL_AGE + " yaşında olmalıdır."
+                    "BR-08 ihlali: Musteri en az " + Customer.MIN_RENTAL_AGE + " yasinda olmalidir."
             );
         }
         if (customer.getLicenseYears() < Customer.MIN_LICENSE_YEARS) {
             throw new IllegalArgumentException(
-                    "BR-08 ihlali: Müşteri en az " + Customer.MIN_LICENSE_YEARS + " yıldır ehliyet sahibi olmalıdır."
+                    "BR-08 ihlali: Musteri en az " + Customer.MIN_LICENSE_YEARS + " yildir ehliyet sahibi olmalidir."
             );
         }
 
@@ -62,14 +80,14 @@ public class RentalService {
         for (Rental existing : rentalRepository.findAll()) {
             if (existing.getId().equals(rentalId)) {
                 throw new IllegalArgumentException(
-                        "Bu kiralama kimliği zaten kullanılıyor: " + rentalId
+                        "Bu kiralama kimligi zaten kullaniliyor: " + rentalId
                 );
             }
         }
 
         if (!isAvailable(vehicle, pickupDate, returnDate)) {
             throw new VehicleNotAvailableException(
-                    "Araç seçilen tarihlerde müsait değil"
+                    "Arac secilen tarihlerde musait degil"
             );
         }
 
@@ -102,18 +120,52 @@ public class RentalService {
         throw new IllegalArgumentException("Kiralama bulunamadi: " + rentalId);
     }
 
+    public Rental returnRental(String rentalId, LocalDate actualReturnDate) {
+        Objects.requireNonNull(rentalId, "Kiralama kimligi bos olamaz");
+        Objects.requireNonNull(actualReturnDate, "Gerceklesen iade tarihi bos olamaz");
+
+        for (Rental existing : rentalRepository.findAll()) {
+            if (existing.getId().equals(rentalId)) {
+                if ("CANCELLED".equals(existing.getStatus())
+                        || "COMPLETED".equals(existing.getStatus())) {
+                    throw new InvalidReservationException(
+                            "Bu durumdaki kiralama iade alinamaz: " + existing.getStatus()
+                    );
+                }
+                if (actualReturnDate.isBefore(existing.getPickupDate())) {
+                    throw new IllegalArgumentException(
+                            "Gerceklesen iade tarihi alis tarihinden once olamaz"
+                    );
+                }
+
+                BigDecimal baseTotal = existing.getTotalPrice() != null
+                        ? existing.getTotalPrice()
+                        : pricingService.calculatePrice(existing);
+                BigDecimal lateFee = lateReturnFeeCalculator.calculate(existing, actualReturnDate);
+                BigDecimal finalTotal = baseTotal.add(lateFee);
+
+                Rental returned = existing
+                        .withTotalPrice(finalTotal)
+                        .withStatus("COMPLETED");
+                rentalRepository.save(returned);
+                return returned;
+            }
+        }
+        throw new IllegalArgumentException("Kiralama bulunamadi: " + rentalId);
+    }
+
     public boolean isAvailable(
             Vehicle vehicle,
             LocalDate pickupDate,
             LocalDate returnDate) {
 
-        Objects.requireNonNull(vehicle, "Araç boş olamaz");
-        Objects.requireNonNull(pickupDate, "Alış tarihi boş olamaz");
-        Objects.requireNonNull(returnDate, "İade tarihi boş olamaz");
+        Objects.requireNonNull(vehicle, "Arac bos olamaz");
+        Objects.requireNonNull(pickupDate, "Alis tarihi bos olamaz");
+        Objects.requireNonNull(returnDate, "Iade tarihi bos olamaz");
 
         if (!returnDate.isAfter(pickupDate)) {
             throw new IllegalArgumentException(
-                    "İade tarihi, alış tarihinden sonra olmalıdır"
+                    "Iade tarihi, alis tarihinden sonra olmalidir"
             );
         }
 
@@ -125,7 +177,6 @@ public class RentalService {
             boolean sameVehicle =
                     existing.getVehicle().getId().equals(vehicle.getId());
 
-            // İade gününde başlayan yeni kiralama çakışmaz.
             boolean overlaps =
                     pickupDate.isBefore(existing.getReturnDate())
                     && returnDate.isAfter(existing.getPickupDate());
