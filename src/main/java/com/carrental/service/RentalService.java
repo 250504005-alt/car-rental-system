@@ -44,6 +44,17 @@ public class RentalService {
             LocalDate pickupDate,
             LocalDate returnDate) {
 
+        if (customer.getAge() < Customer.MIN_RENTAL_AGE) {
+            throw new IllegalArgumentException(
+                    "BR-08 ihlali: Müşteri en az " + Customer.MIN_RENTAL_AGE + " yaşında olmalıdır."
+            );
+        }
+        if (customer.getLicenseYears() < Customer.MIN_LICENSE_YEARS) {
+            throw new IllegalArgumentException(
+                    "BR-08 ihlali: Müşteri en az " + Customer.MIN_LICENSE_YEARS + " yıldır ehliyet sahibi olmalıdır."
+            );
+        }
+
         Rental rental = new Rental(
                 rentalId, customer, vehicle, pickupDate, returnDate
         );
