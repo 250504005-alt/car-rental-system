@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApexDrive Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10151c;--ink2:#1b2330;--concrete:#e4e8ea;--paper:#f6f7f8;--cobalt:#2547f5;--cobalt-d:#1a35c4;--red:#b3402a;--green:#1f8a5b;--mute:#6b7683;--line:#cfd5d9;
+--d:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;--b:'DM Sans','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 var(--b);background:var(--concrete);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+header{background:var(--ink);color:var(--paper);padding:28px clamp(18px,5vw,64px) 36px}
+.brand{display:flex;justify-content:space-between;align-items:center;font:700 18px var(--d);letter-spacing:.02em}
+.brand span{color:#8fa0ff;font-weight:400}
+h1{font:800 clamp(40px,8vw,104px)/.92 var(--d);letter-spacing:-.03em;margin:44px 0 28px;max-width:11em}
+h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px #8fa0ff}
+.dates{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.dates label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#aab4c2}
+.dates input{background:var(--ink2);border:1px solid #33405a;border-radius:10px;padding:12px 14px;color:var(--paper);font-size:17px;color-scheme:dark}
+.nights{padding:12px 18px;border-radius:10px;background:var(--cobalt);font:700 17px var(--d)}
+main{padding:28px clamp(18px,5vw,64px) 80px;max-width:1400px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 16px;cursor:pointer;transition:.15s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px 28px 6px 28px;padding:22px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s}
+.card:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(16,21,28,.35)}
+.card:disabled{cursor:not-allowed;opacity:.55}
+.top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tag{font-weight:700}.tag.ok{color:var(--green)}.tag.no{color:var(--red)}
+.card svg{width:100%;height:70px;margin:10px 0 2px;stroke:var(--ink);fill:none;stroke-width:3;stroke-linejoin:round}
+.card:hover:not(:disabled) svg{stroke:var(--cobalt)}
+.card h3{font:800 28px/1 var(--d);letter-spacing:-.02em}
+.card .brandn{font-size:14px;color:var(--mute)}
+.price{margin-top:10px;font:700 22px var(--d)}.price small{font:400 14px var(--b);color:var(--mute)}
+h2{font:800 32px var(--d);letter-spacing:-.02em;margin:56px 0 16px}
+.rentals{display:grid;gap:10px}
+.r{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.r b{font-family:var(--d)}.r .st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--concrete)}
+.r .st.CONFIRMED{background:#d6f0e3;color:var(--green)}.r .st.CANCELLED{background:#f3d9d3;color:var(--red)}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--cobalt);color:#fff}
+.btn:hover{background:var(--cobalt-d)}.btn:disabled{background:#9aa5ff;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--concrete)}
+.empty{color:var(--mute);padding:18px 0}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(480px,100%);background:var(--ink);color:var(--paper);animation:slide .3s ease-out}
+dialog::backdrop{background:rgba(16,21,28,.6)}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.pan{padding:28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.pan h3{font:800 34px/1 var(--d);letter-spacing:-.02em}
+.pan p.sub{color:#aab4c2;font-size:14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f .w{grid-column:1/-1}
+.pan label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#aab4c2}
+.pan input[type=text],.pan input[type=email],.pan input[type=tel],.pan input[type=number]{background:var(--ink2);border:1px solid #33405a;border-radius:10px;padding:11px 12px;color:var(--paper)}
+.ex{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #33405a;border-radius:10px;cursor:pointer;font-size:15px;color:var(--paper)}
+.ex input{accent-color:var(--cobalt);width:18px;height:18px}.ex span:last-child{margin-left:auto;color:#aab4c2}
+.ticket{margin-top:auto;border-top:2px dashed #33405a;padding-top:16px}
+.ticket .row{display:flex;justify-content:space-between;color:#aab4c2}
+.ticket .tot{font:800 40px var(--d);color:var(--paper);margin:4px 0 12px}
+.err{background:#4a1f17;color:#ffc9bd;border-radius:10px;padding:10px 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ph{height:150px;margin:10px -22px 2px;overflow:hidden;background:var(--concrete)}.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.ph svg{padding:0 22px;height:100%}.card:hover:not(:disabled) .ph img{transform:scale(1.04)}</style>
+</head>
+<body>
+<header>
+  <div class="brand">ApexDrive <span>Atelier</span></div>
+  <h1>Istanbul, <em>by the day.</em></h1>
+  <div class="dates">
+    <label>Pickup<input type="date" id="pickup"></label>
+    <label>Return<input type="date" id="ret"></label>
+    <div class="nights" id="nights"></div>
+  </div>
+</header>
+<main>
+  <div class="bar" id="chips" role="group" aria-label="Filter by brand"></div>
+  <div class="grid" id="grid"></div>
+  <h2>Reservations</h2>
+  <div class="rentals" id="rentals"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="pan">
+    <div><h3 id="dTitle"></h3><p class="sub" id="dSub"></p></div>
+    <div class="f">
+      <label class="w">Full name<input type="text" id="fName" placeholder="Selin Demir" autocomplete="name"></label>
+      <label class="w">Email<input type="email" id="fEmail" placeholder="selin@domain.com" autocomplete="email"></label>
+      <label class="w">Phone<input type="tel" id="fPhone" placeholder="+90 532 000 00 00" autocomplete="tel"></label>
+      <label>Age (21+)<input type="number" id="fAge" value="25" min="18" max="99"></label>
+      <label>Licence years (2+)<input type="number" id="fLic" value="4" min="0" max="80"></label>
+    </div>
+    <div id="extras"></div>
+    <div class="err" id="dErr" hidden></div>
+    <div class="ticket">
+      <div class="row"><span id="tDays"></span><span id="tBase"></span></div>
+      <div class="tot" id="tTotal">–</div>
+      <div style="display:flex;gap:10px"><button class="btn ghost" id="dClose" type="button">Close</button><button class="btn" id="dGo" type="button" style="flex:1">Complete reservation</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// Enum names must match AdditionalService.java in the backend.
+const EXTRAS=[{k:'INSURANCE',n:'Comprehensive insurance',p:150},{k:'GPS',n:'Smart navigation GPS',p:50},{k:'CHILD_SEAT',n:'ISOFIX child seat',p:40}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(n);
+const iso=d=>d.toISOString().slice(0,10);
+const CAR='<svg viewBox="0 0 200 60"><path d="M8 44h14M52 44h82M170 44h22V34c0-4-3-6-8-7l-26-5-20-14H80L56 22l-30 5c-5 1-8 3-8 7v10h4"/><circle cx="37" cy="44" r="12"/><circle cx="152" cy="44" r="12"/></svg>';
+let S={vehicles:[],rentals:[]},brand='All',cur=null,qTimer=0;
+const t0=new Date();t0.setDate(t0.getDate()+1);const t1=new Date(t0);t1.setDate(t1.getDate()+3);
+$('pickup').value=iso(t0);$('ret').value=iso(t1);
+
+const days=()=>Math.round((new Date($('ret').value)-new Date($('pickup').value))/864e5);
+async function api(url,opt){const r=await fetch(url,opt);const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
+
+async function load(){
+  const d=days();$('nights').textContent=d>0?d+(d===1?' day':' days'):'Return must be after pickup';
+  try{S=await api('/api/state?pickup='+$('pickup').value+'&returnDate='+$('ret').value);}catch(e){toast(e.message);return}
+  render();
+}
+function render(){
+  const brands=['All',...new Set(S.vehicles.map(v=>v.brand))];
+  $('chips').innerHTML=brands.map(b=>`<button class="chip" aria-pressed="${b===brand}" data-b="${esc(b)}">${esc(b)}${b==='All'?' ('+S.vehicles.length+')':''}</button>`).join('');
+  const list=S.vehicles.filter(v=>brand==='All'||v.brand===brand);
+  $('grid').innerHTML=list.map(v=>`<button class="card" ${v.availableForDates?'':'disabled'} data-id="${esc(v.id)}">
+    <div class="top"><span>${esc(v.licensePlate)}</span><span class="tag ${v.availableForDates?'ok':'no'}">${v.availableForDates?'Available':'Booked for these dates'}</span></div>
+    ${photo(v)}<span class="brandn">${esc(v.brand)} · ${v.year}</span><h3>${esc(v.model)}</h3>
+    <div class="price">${money(v.dailyRate)} <small>/ day</small></div></button>`).join('')||'<p class="empty">No vehicles match.</p>';
+  $('rentals').innerHTML=S.rentals.length?S.rentals.slice().reverse().map(r=>`<div class="r">
+    <div><b>${esc(r.id)}</b> · ${esc(r.vehicleLabel)}<br><small>${esc(r.customerName)} · ${esc(r.pickupDate)} → ${esc(r.returnDate)} (${r.days}d)</small></div>
+    <div><span class="st ${esc(r.status)}">${esc(r.status)}</span> <b>${money(r.totalPrice)}</b></div>
+    ${r.status==='CONFIRMED'?`<div style="display:flex;gap:8px"><button class="btn ghost" data-ret="${esc(r.id)}">Return today</button><button class="btn ghost" data-can="${esc(r.id)}">Cancel</button></div>`:''}</div>`).join('')
+    :'<p class="empty">No reservations yet. Pick a car above to make the first one.</p>';
+}
+$('chips').onclick=e=>{const b=e.target.closest('[data-b]');if(b){brand=b.dataset.b;render()}};
+$('grid').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openDlg(S.vehicles.find(v=>v.id===c.dataset.id))};
+$('rentals').onclick=async e=>{
+  const c=e.target.closest('[data-can]'),r=e.target.closest('[data-ret]');
+  try{
+    if(c){await api('/api/rentals/cancel',{method:'POST',body:JSON.stringify({rentalId:c.dataset.can})});toast('Reservation cancelled')}
+    else if(r){await api('/api/rentals/return',{method:'POST',body:JSON.stringify({rentalId:r.dataset.ret,actualReturnDate:iso(new Date())})});toast('Vehicle returned')}
+    else return;load();
+  }catch(x){toast(x.message)}
+};
+$('pickup').onchange=()=>{if($('ret').value<=$('pickup').value){const d=new Date($('pickup').value);d.setDate(d.getDate()+1);$('ret').value=iso(d)}load()};
+$('ret').onchange=load;
+
+function openDlg(v){
+  cur=v;$('dTitle').textContent=v.brand+' '+v.model;
+  $('dSub').textContent=`${v.year} · ${v.licensePlate} · ${money(v.dailyRate)} per day · ${$('pickup').value} to ${$('ret').value}`;
+  $('extras').innerHTML=EXTRAS.map(x=>`<label class="ex"><input type="checkbox" value="${x.k}"><span>${x.n}</span><span>+${x.p} TRY / day</span></label>`).join('');
+  $('dErr').hidden=true;$('dlg').showModal();quote();
+}
+const picked=()=>[...document.querySelectorAll('#extras input:checked')].map(i=>i.value);
+$('extras').onchange=quote;
+function quote(){clearTimeout(qTimer);qTimer=setTimeout(async()=>{
+  try{const q=await api(`/api/quote?vehicleId=${cur.id}&pickup=${$('pickup').value}&returnDate=${$('ret').value}&addOns=${picked().join(',')}`);
+    $('tDays').textContent=q.days+' days';$('tBase').textContent='Base '+money(q.basePrice);$('tTotal').textContent=money(q.totalPrice);
+  }catch(e){$('tTotal').textContent='–';showErr(e.message)}},150)}
+function showErr(m){const e=$('dErr');e.textContent=m;e.hidden=false}
+$('dClose').onclick=()=>$('dlg').close();
+$('dGo').onclick=async()=>{
+  $('dErr').hidden=true;const b=$('dGo');b.disabled=true;
+  try{
+    const r=await api('/api/rentals',{method:'POST',body:JSON.stringify({vehicleId:cur.id,fullName:$('fName').value,email:$('fEmail').value,phone:$('fPhone').value,
+      age:+$('fAge').value,licenseYears:+$('fLic').value,pickupDate:$('pickup').value,returnDate:$('ret').value,addOns:picked()})});
+    $('dlg').close();toast(`Booked ${r.id} · ${money(r.totalPrice)}`);load();
+  }catch(e){showErr(e.message)}finally{b.disabled=false}
+};
+function photo(v){return `<div class="ph"><img src="/img/${v.id}.jpg" alt="${esc(v.brand)} ${esc(v.model)}" loading="lazy" onerror="this.outerHTML=CAR"></div>`}load();
+</script>
+</body>
+</html>

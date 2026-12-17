@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexDrive Atelier — Premium Car Rental</title>
+  <style>
+    :root {
+      --bg: #080c18;
+      --surface: rgba(17, 25, 46, 0.88);
+      --surface-2: rgba(25, 37, 68, 0.78);
+      --ink: #f8fafc;
+      --muted: #9fb0cb;
+      --line: rgba(148, 163, 184, 0.18);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.15);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(245, 158, 11, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 42%),
+        var(--bg);
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 24, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #090d16;
+      font-size: 1.05rem;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.32);
+    }
+    .logo-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .logo-title span { color: var(--gold); }
+    .logo-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .curr-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .curr-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .curr-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+    }
+    .status-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .hero {
+      max-width: 1320px;
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+    .hero-banner {
+      background: linear-gradient(125deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.12) 55%, rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-banner h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .hero-banner p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      background: rgba(8, 12, 24, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 16px;
+      min-width: 120px;
+    }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); }
+    .layout {
+      max-width: 1320px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 10px; }
+    @media (max-width: 600px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .addons-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .addon-left { display: flex; align-items: center; gap: 10px; }
+    .addon-left input { width: auto; margin: 0; accent-color: var(--gold); }
+    .addon-name { font-size: 0.88rem; font-weight: 650; }
+    .addon-fee { font-size: 0.8rem; font-weight: 700; color: var(--cyan); }
+    .price-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.10));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 15px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .price-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .price-main { font-size: 1.45rem; font-weight: 850; color: var(--gold); margin-bottom: 12px; }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-chip {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1220px) {
+      .cars-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .cars-grid { grid-template-columns: 1fr; }
+    }
+    .car-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .car-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .car-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+    }
+    .car-visual {
+      height: 112px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.20), rgba(139, 92, 246, 0.18));
+    }
+    .car-visual.lux {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(239, 68, 68, 0.16));
+    }
+    .car-visual.eco {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+    }
+    .car-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+    .brand-badge {
+      background: rgba(8, 12, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--ink);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .avail-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .avail-yes { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .avail-no { background: rgba(251, 113, 133, 0.22); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
+    .car-svg {
+      align-self: flex-end;
+      width: 110px;
+      height: 44px;
+      opacity: 0.92;
+    }
+    .car-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .car-title { font-weight: 750; font-size: 0.96rem; }
+    .car-meta { font-size: 0.78rem; color: var(--muted); }
+    .car-price {
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .bookings-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
+    .booking-list { display: flex; flex-direction: column; gap: 10px; }
+    .booking-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .b-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .b-CONFIRMED { background: var(--emerald-soft); color: #6ee7b7; }
+    .b-COMPLETED { background: var(--cyan-soft); color: #7dd3fc; }
+    .b-CANCELLED { background: var(--rose-soft); color: #fda4af; }
+    .b-PENDING, .b-ACTIVE { background: var(--gold-soft); color: #fcd34d; }
+    .btn-mini {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-weight: 750;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-ret { background: var(--gold); color: #090d16; }
+    .btn-can { background: var(--rose); color: #1b060b; }
+    .msg-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .msg-ok { display: block; background: var(--emerald-soft); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .msg-err { display: block; background: var(--rose-soft); border: 1px solid rgba(251, 113, 133, 0.45); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="logo-wrap">
+        <div class="logo-mark">AD</div>
+        <div>
+          <div class="logo-title">Apex<span>Drive</span> Atelier</div>
+          <div class="logo-sub">Premium Fleet &amp; Reservation System · Java 17 + H2</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="curr-switch">
+          <button type="button" class="curr-btn active" id="btnTRY" onclick="setCurrency('TRY')">TRY (₺)</button>
+          <button type="button" class="curr-btn" id="btnUSD" onclick="setCurrency('USD')">USD ($)</button>
+        </div>
+        <span class="status-chip" id="fleetBadge">15 Vehicles Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-banner">
+      <div>
+        <h1>Drive Your Next Journey in Style</h1>
+        <p>Explore 15 curated vehicles across Mercedes-Benz, BMW, Audi, Porsche, Volkswagen, Toyota, Honda, and Hyundai.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotal">15</div>
+          <div class="stat-lbl">Total Fleet</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statAvail" style="color:var(--emerald)">15</div>
+          <div class="stat-lbl">Available Now</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statBookings" style="color:var(--cyan)">0</div>
+          <div class="stat-lbl">Bookings</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Book a Vehicle</h2>
+        <span class="logo-sub">Live pricing &amp; rules</span>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="pickup">Pickup Date</label>
+          <input type="date" id="pickup" />
+        </div>
+        <div class="field">
+          <label for="returnDate">Return Date</label>
+          <input type="date" id="returnDate" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="vehicleSelect">Selected Vehicle</label>
+        <select id="vehicleSelect"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Selin Demir" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="selin@domain.com" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" placeholder="+90 532 000 00 00" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="age">Age (21+)</label>
+          <input type="number" id="age" placeholder="25" min="18" max="99" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="licenseYears">License (2y+)</label>
+          <input type="number" id="licenseYears" placeholder="4" min="0" max="60" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="addons-grid">
+        <label class="addon-item">
+          <span class="addon-left">
+            <input type="checkbox" class="addon" value="INSURANCE" />
+            <span class="addon-name">Comprehensive Insurance</span>
+          </span>
+          <span class="addon-fee" id="feeINSURANCE">+150.00 TRY / day</span>
+        </label>
+        <label class="addon-item">
+          <span class="addon-left">
+            <input type="checkbox" class="addon" value="GPS" />
+            <span class="addon-name">Smart Navigation GPS</span>
+          </span>
+          <span class="addon-fee" id="feeGPS">+50.00 TRY / day</span>
+        </label>
+        <label class="addon-item">
+          <span class="addon-left">
+            <input type="checkbox" class="addon" value="CHILD_SEAT" />
+            <span class="addon-name">ISOFIX Child Seat</span>
+          </span>
+          <span class="addon-fee" id="feeCHILD_SEAT">+40.00 TRY / day</span>
+        </label>
+      </div>
+
+      <div class="price-card">
+        <div class="price-sub" id="quoteDetails">Duration: 3 days · Base Rate: —</div>
+        <div class="price-main" id="quoteTotal">Total: —</div>
+        <button type="button" class="btn-primary" onclick="createRental()">Complete Reservation</button>
+      </div>
+
+      <div id="msgBox" class="msg-box"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Showroom Fleet (15 Models)</h2>
+        <span class="logo-sub">Click any car card to reserve</span>
+      </div>
+
+      <div class="filters" id="brandFilters">
+        <button type="button" class="filter-chip active" data-brand="ALL" onclick="selectBrand('ALL')">All (15)</button>
+        <button type="button" class="filter-chip" data-brand="Mercedes-Benz" onclick="selectBrand('Mercedes-Benz')">Mercedes-Benz</button>
+        <button type="button" class="filter-chip" data-brand="BMW" onclick="selectBrand('BMW')">BMW</button>
+        <button type="button" class="filter-chip" data-brand="Audi" onclick="selectBrand('Audi')">Audi</button>
+        <button type="button" class="filter-chip" data-brand="Porsche" onclick="selectBrand('Porsche')">Porsche</button>
+        <button type="button" class="filter-chip" data-brand="Volkswagen" onclick="selectBrand('Volkswagen')">Volkswagen</button>
+      </div>
+
+      <div id="carsGrid" class="cars-grid"></div>
+    </section>
+  </main>
+
+  <section class="bookings-wrap">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Reservations &amp; Returns</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="actualReturnDate" style="margin:0; text-transform:none; letter-spacing:0;">Actual Return Date:</label>
+          <input type="date" id="actualReturnDate" style="width:auto; padding:7px 10px;" />
+        </div>
+      </div>
+      <div id="bookingList" class="booking-list"></div>
+    </div>
+  </section>
+
+  <script>
+    const USD_RATE = 0.028; // Approximate display conversion when USD ($) is selected
+    let currency = "TRY";
+    let activeBrand = "ALL";
+    let latestState = { vehicles: [], rentals: [] };
+
+    const fmtDate = (d) => d.toISOString().slice(0, 10);
+    const today = new Date();
+    const pDate = new Date(today); pDate.setDate(today.getDate() + 1);
+    const rDate = new Date(today); rDate.setDate(today.getDate() + 4);
+    const aDate = new Date(today); aDate.setDate(today.getDate() + 6);
+
+    document.getElementById("pickup").value = fmtDate(pDate);
+    document.getElementById("returnDate").value = fmtDate(rDate);
+    document.getElementById("actualReturnDate").value = fmtDate(aDate);
+
+    function formatMoney(tryAmount) {
+      const num = Number(tryAmount);
+      if (Number.isNaN(num)) return "—";
+      if (currency === "USD") {
+        return "$" + (num * USD_RATE).toFixed(2) + " USD";
+      }
+      return num.toFixed(2) + " TRY";
+    }
+
+    function updateAddonLabels() {
+      document.getElementById("feeINSURANCE").textContent = "+" + formatMoney(150) + " / day";
+      document.getElementById("feeGPS").textContent = "+" + formatMoney(50) + " / day";
+      document.getElementById("feeCHILD_SEAT").textContent = "+" + formatMoney(40) + " / day";
+    }
+
+    function setCurrency(nextCurr) {
+      currency = nextCurr;
+      document.getElementById("btnTRY").classList.toggle("active", currency === "TRY");
+      document.getElementById("btnUSD").classList.toggle("active", currency === "USD");
+      updateAddonLabels();
+      renderFleet();
+      renderBookings(latestState.rentals || []);
+      updateQuote();
+    }
+
+    function selectBrand(brand) {
+      activeBrand = brand;
+      document.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.brand === brand);
+      });
+      renderFleet();
+    }
+
+    function showMsg(text, ok) {
+      const el = document.getElementById("msgBox");
+      el.textContent = text;
+      el.className = "msg-box " + (ok ? "msg-ok" : "msg-err");
+    }
+
+    function getSelectedAddOns() {
+      return Array.from(document.querySelectorAll(".addon:checked")).map(c => c.value);
+    }
+
+    function carSvg(tierClass) {
+      const stroke = tierClass === "lux" ? "#fbbf24" : tierClass === "eco" ? "#34d399" : "#38bdf8";
+      return `
+        <svg class="car-svg" viewBox="0 0 120 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 32L24 19C26 16 29 15 33 15H74C78 15 81 16 84 19L96 25L106 27C109 28 110 30 110 33V35H14V33C14 32.4 14.8 32 16 32Z" stroke="${stroke}" stroke-width="2.2" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="34" cy="36" r="6.5" fill="#080c18" stroke="${stroke}" stroke-width="2.2"/>
+          <circle cx="89" cy="36" r="6.5" fill="#080c18" stroke="${stroke}" stroke-width="2.2"/>
+        </svg>
+      `;
+    }
+
+    function tierFor(brand, rate) {
+      if (["Porsche", "Mercedes-Benz", "BMW", "Audi"].includes(brand) && Number(rate) >= 3300) return "lux";
+      if (["Toyota", "Honda", "Hyundai"].includes(brand)) return "eco";
+      return "mid";
+    }
+
+    function renderFleet() {
+      const vehicles = latestState.vehicles || [];
+      const select = document.getElementById("vehicleSelect");
+      const prev = select.value;
+      select.innerHTML = "";
+
+      let availableTotal = 0;
+      vehicles.forEach(v => {
+        if (v.availableForDates) availableTotal++;
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = `${v.brand} ${v.model} (${v.year}) — ${formatMoney(v.dailyRate)}/day ${v.availableForDates ? "[Available]" : "[Booked]"}`;
+        select.appendChild(opt);
+      });
+
+      if (prev && Array.from(select.options).some(o => o.value === prev)) {
+        select.value = prev;
+      }
+
+      document.getElementById("statTotal").textContent = vehicles.length;
+      document.getElementById("statAvail").textContent = availableTotal;
+      document.getElementById("fleetBadge").textContent = `${availableTotal} / ${vehicles.length} Available`;
+
+      const filtered = activeBrand === "ALL"
+        ? vehicles
+        : vehicles.filter(v => v.brand === activeBrand);
+
+      const grid = document.getElementById("carsGrid");
+      grid.innerHTML = "";
+      filtered.forEach(v => {
+        const tier = tierFor(v.brand, v.dailyRate);
+        const card = document.createElement("div");
+        card.className = "car-card" + (select.value === v.id ? " selected" : "");
+        card.onclick = () => {
+          select.value = v.id;
+          renderFleet();
+          updateQuote();
+        };
+        card.innerHTML = `
+          <div class="car-visual ${tier}">
+            <div class="car-top-row">
+              <span class="brand-badge">${v.brand.toUpperCase()}</span>
+              <span class="avail-badge ${v.availableForDates ? "avail-yes" : "avail-no"}">
+                ${v.availableForDates ? "AVAILABLE" : "BOOKED"}
+              </span>
+            </div>
+            ${carSvg(tier)}
+          </div>
+          <div class="car-body">
+            <div class="car-title">${v.brand} ${v.model}</div>
+            <div class="car-meta">${v.year} · Plate ${v.licensePlate}</div>
+            <div class="car-price">${formatMoney(v.dailyRate)} <span class="car-meta">/ day</span></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBookings(rentals) {
+      document.getElementById("statBookings").textContent = rentals.length;
+      const box = document.getElementById("bookingList");
+      if (!rentals.length) {
+        box.innerHTML = `<div class="logo-sub">No bookings yet. Select a car and fill out the form above to create one.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      rentals.forEach(r => {
+        const canReturn = r.status === "PENDING" || r.status === "CONFIRMED" || r.status === "ACTIVE";
+        const canCancel = r.status === "PENDING" || r.status === "CONFIRMED";
+        const card = document.createElement("div");
+        card.className = "booking-card";
+        card.innerHTML = `
+          <div>
+            <strong>${r.id}</strong> · ${r.customerName} <span class="logo-sub">(${r.customerEmail})</span>
+            <div class="logo-sub">${r.vehicleLabel} · ${r.pickupDate} → ${r.returnDate} (${r.days} days) · Total: <strong style="color:var(--gold)">${formatMoney(r.totalPrice)}</strong></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="b-tag b-${r.status}">${r.status}</span>
+            ${canReturn ? `<button class="btn-mini btn-ret" onclick="returnRental('${r.id}')">Return Car</button>` : ""}
+            ${canCancel ? `<button class="btn-mini btn-can" onclick="cancelRental('${r.id}')">Cancel</button>` : ""}
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    async function refreshState() {
+      const pickup = document.getElementById("pickup").value;
+      const returnDate = document.getElementById("returnDate").value;
+      const res = await fetch(`/api/state?pickup=${encodeURIComponent(pickup)}&returnDate=${encodeURIComponent(returnDate)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Failed to load state.", false);
+        return;
+      }
+      latestState = data;
+      renderFleet();
+      renderBookings(data.rentals || []);
+      await updateQuote();
+    }
+
+    async function updateQuote() {
+      const vehicleId = document.getElementById("vehicleSelect").value;
+      const pickup = document.getElementById("pickup").value;
+      const returnDate = document.getElementById("returnDate").value;
+      if (!vehicleId || !pickup || !returnDate) return;
+
+      const addOns = getSelectedAddOns().join(",");
+      const res = await fetch(`/api/quote?vehicleId=${encodeURIComponent(vehicleId)}&pickup=${encodeURIComponent(pickup)}&returnDate=${encodeURIComponent(returnDate)}&addOns=${encodeURIComponent(addOns)}`);
+      const q = await res.json();
+      if (res.ok) {
+        document.getElementById("quoteDetails").textContent = `Duration: ${q.days} days · Base: ${formatMoney(q.basePrice)}`;
+        document.getElementById("quoteTotal").textContent = `Total: ${formatMoney(q.totalPrice)}`;
+      } else {
+        document.getElementById("quoteDetails").textContent = q.error || "Check pickup & return dates.";
+        document.getElementById("quoteTotal").textContent = "Total: —";
+      }
+    }
+
+    async function createRental() {
+      const payload = {
+        vehicleId: document.getElementById("vehicleSelect").value,
+        fullName: document.getElementById("fullName").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        age: Number(document.getElementById("age").value),
+        licenseYears: Number(document.getElementById("licenseYears").value),
+        pickupDate: document.getElementById("pickup").value,
+        returnDate: document.getElementById("returnDate").value,
+        addOns: getSelectedAddOns()
+      };
+      const res = await fetch("/api/rentals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Reservation failed.", false);
+        return;
+      }
+      showMsg(`Reservation ${data.id} confirmed — Total: ${formatMoney(data.totalPrice)}`, true);
+      await refreshState();
+    }
+
+    async function cancelRental(rentalId) {
+      const res = await fetch("/api/rentals/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rentalId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Cancel failed.", false);
+        return;
+      }
+      showMsg(`Reservation ${data.id} cancelled.`, true);
+      await refreshState();
+    }
+
+    async function returnRental(rentalId) {
+      const actualReturnDate = document.getElementById("actualReturnDate").value;
+      const res = await fetch("/api/rentals/return", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rentalId, actualReturnDate })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Return failed.", false);
+        return;
+      }
+      showMsg(`Return processed for ${data.id} — Final Total: ${formatMoney(data.totalPrice)} (${data.status})`, true);
+      await refreshState();
+    }
+
+    document.getElementById("pickup").addEventListener("change", refreshState);
+    document.getElementById("returnDate").addEventListener("change", refreshState);
+    document.getElementById("vehicleSelect").addEventListener("change", () => {
+      renderFleet();
+      updateQuote();
+    });
+    document.querySelectorAll(".addon").forEach(cb => cb.addEventListener("change", updateQuote));
+
+    updateAddonLabels();
+    refreshState();
+  </script>
+</body>
+</html>
