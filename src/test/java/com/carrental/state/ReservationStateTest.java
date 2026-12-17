@@ -59,4 +59,20 @@ class ReservationStateTest {
         context.getState().pickUp(context);
         assertThrows(InvalidReservationException.class, () -> context.getState().cancel(context));
     }
+
+    @Test
+    void cancelledAndCompletedStatesRejectInvalidTransitions() {
+        StubContext cancelledContext = new StubContext();
+        cancelledContext.getState().cancel(cancelledContext);
+        assertThrows(InvalidReservationException.class, () -> cancelledContext.getState().pay(cancelledContext));
+        assertThrows(InvalidReservationException.class, () -> cancelledContext.getState().pickUp(cancelledContext));
+        assertThrows(InvalidReservationException.class, () -> cancelledContext.getState().returnVehicle(cancelledContext));
+
+        StubContext completedContext = new StubContext();
+        completedContext.getState().pay(completedContext);
+        completedContext.getState().pickUp(completedContext);
+        completedContext.getState().returnVehicle(completedContext);
+        assertThrows(InvalidReservationException.class, () -> completedContext.getState().cancel(completedContext));
+        assertThrows(InvalidReservationException.class, () -> completedContext.getState().pickUp(completedContext));
+    }
 }
